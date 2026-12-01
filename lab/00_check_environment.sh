@@ -7,24 +7,35 @@ failed=0
 
 check_command() {
   local command_name="$1"
+  local install_hint="${2:-}"
   if command -v "${command_name}" >/dev/null 2>&1; then
     printf 'OK    %-18s %s\n' "${command_name}" "$(command -v "${command_name}")"
   else
     printf 'FALTA %-18s\n' "${command_name}"
+    if [[ -n "${install_hint}" ]]; then
+      printf '      Instala con: %s\n' "${install_hint}"
+    fi
     failed=1
   fi
 }
 
 printf '%s\n' "Proyecto: ${PROJECT_HOME}"
 printf '%s\n' '--- Herramientas ---'
-for command_name in java python3 pip3 spark-submit sbt mongod mongoimport curl; do
-  check_command "${command_name}"
-done
+check_command java
+check_command python3
+check_command pip3
+check_command spark-submit './lab/install/20_install_spark.sh'
+check_command sbt './lab/install/10_install_sbt.sh'
+check_command mongod
+check_command mongoimport
+check_command curl
 
 if kafka_home="$(find_kafka_home 2>/dev/null)"; then
   printf 'OK    %-18s %s\n' 'Kafka' "${kafka_home}"
 else
-  printf 'FALTA %-18s Define KAFKA_HOME.\n' 'Kafka'
+  printf 'FALTA %-18s\n' 'Kafka'
+  printf '%s\n' '      Instala con: ./lab/install/30_install_kafka.sh'
+  printf '%s\n' '      O define KAFKA_HOME si ya está instalado fuera del proyecto.'
   failed=1
 fi
 

@@ -6,6 +6,10 @@ LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_HOME="$(cd "${LAB_DIR}/.." && pwd)"
 export PROJECT_HOME
 
+if [[ -f "${LAB_DIR}/environment.sh" ]]; then
+  source "${LAB_DIR}/environment.sh"
+fi
+
 die() {
   printf 'ERROR: %s\n' "$*" >&2
   exit 1
@@ -29,7 +33,11 @@ find_kafka_home() {
   fi
 
   local candidate
-  for candidate in /opt/kafka /usr/local/kafka "${HOME}/kafka"; do
+  for candidate in \
+    "${PROJECT_HOME}/.tools/kafka" \
+    /opt/kafka \
+    /usr/local/kafka \
+    "${HOME}/kafka"; do
     if [[ -x "${candidate}/bin/kafka-server-start.sh" ]]; then
       printf '%s\n' "${candidate}"
       return

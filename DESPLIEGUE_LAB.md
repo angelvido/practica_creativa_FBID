@@ -12,7 +12,25 @@ Desde la raíz del proyecto:
 ```
 
 El ordenador debe disponer de Java 17, Python, Spark 4.1.1, Scala/SBT, Kafka y
-MongoDB. Si Kafka no se detecta automáticamente:
+MongoDB. El checker muestra un instalador independiente para cada herramienta
+ausente. Por ejemplo:
+
+```bash
+./lab/install/10_install_sbt.sh
+./lab/install/20_install_spark.sh
+./lab/install/30_install_kafka.sh
+```
+
+No es necesario ejecutarlos todos: se ejecuta solamente el correspondiente a
+la herramienta que aparezca como `FALTA`. Los instaladores no utilizan `sudo`;
+guardan las distribuciones en `.tools/` y los scripts las detectan
+automáticamente. Después de cada instalación se vuelve a ejecutar:
+
+```bash
+./lab/00_check_environment.sh
+```
+
+Si Kafka ya está instalado en otra ubicación, también se puede indicar su ruta:
 
 ```bash
 export KAFKA_HOME=/ruta/a/kafka

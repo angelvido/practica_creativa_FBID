@@ -19,9 +19,29 @@ check_command() {
   fi
 }
 
+check_java() {
+  local java_major
+
+  if ! command -v java >/dev/null 2>&1; then
+    printf '%s\n' 'FALTA java'
+    printf '%s\n' '      Instala con: ./lab/install/00_install_java17.sh'
+    failed=1
+    return
+  fi
+
+  java_major="$(java -version 2>&1 | awk -F '[\".]' '/version/ {print $2; exit}')"
+  if [[ "${java_major}" == 17 || "${java_major}" == 21 ]]; then
+    printf 'OK    %-18s %s (Java %s)\n' 'java' "$(command -v java)" "${java_major}"
+  else
+    printf 'ERROR %-18s Java %s no es compatible con Spark 4.1.1.\n' 'java' "${java_major:-desconocido}"
+    printf '%s\n' '      Instala Java 17 con: ./lab/install/00_install_java17.sh'
+    failed=1
+  fi
+}
+
 printf '%s\n' "Proyecto: ${PROJECT_HOME}"
 printf '%s\n' '--- Herramientas ---'
-check_command java
+check_java
 check_command python3
 check_command pip3
 check_command spark-submit './lab/install/20_install_spark.sh'

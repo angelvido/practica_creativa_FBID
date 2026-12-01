@@ -90,6 +90,25 @@ verify_sha256() {
   printf 'Checksum correcto: %s\n' "$(basename "${archive}")"
 }
 
+verify_sha256_value() {
+  local archive="$1"
+  local expected="$2"
+  local actual
+
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual="$(sha256sum "${archive}" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then
+    actual="$(shasum -a 256 "${archive}" | awk '{print $1}')"
+  else
+    install_die "No se encuentra sha256sum ni shasum."
+  fi
+
+  actual="$(printf '%s' "${actual}" | tr '[:upper:]' '[:lower:]')"
+  expected="$(printf '%s' "${expected}" | tr '[:upper:]' '[:lower:]')"
+  [[ "${actual}" == "${expected}" ]] || install_die "SHA-256 incorrecto para ${archive}."
+  printf 'Checksum correcto: %s\n' "$(basename "${archive}")"
+}
+
 install_archive() {
   local archive="$1"
   local extracted_directory="$2"

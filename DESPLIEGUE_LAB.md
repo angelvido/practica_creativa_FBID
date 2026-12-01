@@ -16,6 +16,7 @@ MongoDB. El checker muestra un instalador independiente para cada herramienta
 ausente. Por ejemplo:
 
 ```bash
+./lab/install/00_install_java17.sh
 ./lab/install/10_install_sbt.sh
 ./lab/install/20_install_spark.sh
 ./lab/install/30_install_kafka.sh
@@ -29,6 +30,10 @@ automáticamente. Después de cada instalación se vuelve a ejecutar:
 ```bash
 ./lab/00_check_environment.sh
 ```
+
+El checker también rechaza versiones de Java incompatibles con Spark. Si el
+sistema utiliza Java 23 o superior, `00_install_java17.sh` instala un JDK 17
+local y todos los scripts configuran `JAVA_HOME` automáticamente.
 
 Si Kafka ya está instalado en otra ubicación, también se puede indicar su ruta:
 

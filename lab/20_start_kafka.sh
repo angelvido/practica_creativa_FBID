@@ -11,7 +11,10 @@ server_command="${kafka_home}/bin/kafka-server-start.sh"
 if ! "${storage_command}" info -c "${kafka_config}" >/dev/null 2>&1; then
   printf '%s\n' 'Inicializando almacenamiento KRaft...'
   cluster_id="$("${storage_command}" random-uuid)"
-  "${storage_command}" format -t "${cluster_id}" -c "${kafka_config}"
+  "${storage_command}" format \
+    --standalone \
+    -t "${cluster_id}" \
+    -c "${kafka_config}"
 fi
 
 (

@@ -9,13 +9,14 @@ import config
 # Helpers for search and prediction APIs
 import predict_utils
 
-# Set up Flask, Mongo and Elasticsearch
+# Set up Flask and Mongo
 app = Flask(__name__)
 
 client = MongoClient()
 
-from pyelasticsearch import ElasticSearch
-elastic = ElasticSearch(config.ELASTIC_URL)
+def get_elastic_client():
+  from pyelasticsearch import ElasticSearch
+  return ElasticSearch(config.ELASTIC_URL)
 
 import json
 
@@ -158,7 +159,7 @@ def search_airplanes():
       query['query']['bool']['must'].append({'match': {field: value}})
 
   # Query elasticsearch, process to get records and count
-  results = elastic.search(query)
+  results = get_elastic_client().search(query)
   airplanes, airplane_count = predict_utils.process_search(results)
 
   # Persist search parameters in the form template
@@ -269,7 +270,7 @@ def search_flights():
     query['query']['bool']['must'].append({'match': {'FlightNum': flight_number}})
 
   # Query elasticsearch, process to get records and count
-  results = elastic.search(query)
+  results = get_elastic_client().search(query)
   flights, flight_count = predict_utils.process_search(results)
 
   # Persist search parameters in the form template

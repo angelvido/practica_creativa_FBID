@@ -4,15 +4,18 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/common.sh"
 
 require_command mongoimport
 [[ -f "${PROJECT_HOME}/data/origin_dest_distances.jsonl" ]] || \
-  die "Falta data/origin_dest_distances.jsonl. Ejecuta resources/download_data.sh."
+  die "Faltan las distancias. Ejecuta primero ./lab/10_download_data.sh."
 
 printf '%s\n' 'Comprobando MongoDB...'
-python3 - <<'PY'
+if ! python3 - <<'PY'
 import socket
 
 with socket.create_connection(("127.0.0.1", 27017), timeout=2):
     pass
 PY
+then
+  die "MongoDB no responde en 127.0.0.1:27017. Ejecuta ./lab/30_start_mongo.sh en otra terminal."
+fi
 
 printf '%s\n' 'Importando distancias entre aeropuertos...'
 mongoimport \

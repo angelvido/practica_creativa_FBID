@@ -50,22 +50,30 @@ if command -v sbt >/dev/null 2>&1; then
 fi
 
 printf '%s\n' '--- Artefactos ---'
-for artifact in \
-  data/simple_flight_delay_features.jsonl.bz2 \
-  data/origin_dest_distances.jsonl \
-  models/spark_random_forest_classifier.flight_delays.5.0.bin; do
-  if [[ -e "${PROJECT_HOME}/${artifact}" ]]; then
-    printf 'OK    %s\n' "${artifact}"
-  else
-    printf 'FALTA %s\n' "${artifact}"
-  fi
-done
+if [[ -f "${PROJECT_HOME}/data/simple_flight_delay_features.jsonl.bz2" && \
+      -f "${PROJECT_HOME}/data/origin_dest_distances.jsonl" ]]; then
+  printf '%s\n' 'OK    data/'
+else
+  printf '%s\n' 'FALTA data/ (ejecuta ./lab/10_download_data.sh)'
+fi
+
+if [[ -f "${PROJECT_HOME}/env/bin/activate" ]]; then
+  printf '%s\n' 'OK    env/'
+else
+  printf '%s\n' 'FALTA env/ (ejecuta ./lab/20_setup_python.sh)'
+fi
+
+if [[ -d "${PROJECT_HOME}/models/spark_random_forest_classifier.flight_delays.5.0.bin" ]]; then
+  printf '%s\n' 'OK    modelo Random Forest'
+else
+  printf '%s\n' 'FALTA modelo Random Forest (ejecuta ./lab/50_train_model.sh)'
+fi
 
 jar_path="$(find "${PROJECT_HOME}/flight_prediction/target/scala-2.13" -maxdepth 1 -name 'flight_prediction_2.13-*.jar' -print -quit 2>/dev/null || true)"
 if [[ -n "${jar_path}" ]]; then
   printf 'OK    %s\n' "${jar_path#"${PROJECT_HOME}"/}"
 else
-  printf 'FALTA JAR del predictor (ejecuta lab/01_prepare_once.sh).\n'
+  printf 'FALTA JAR del predictor (ejecuta ./lab/60_build_predictor.sh).\n'
 fi
 
 if [[ "${failed}" -ne 0 ]]; then

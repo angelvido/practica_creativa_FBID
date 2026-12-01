@@ -36,22 +36,58 @@ Si Kafka ya está instalado en otra ubicación, también se puede indicar su rut
 export KAFKA_HOME=/ruta/a/kafka
 ```
 
-## 2. Preparación única
+## 2. Preparación paso a paso
 
-Primero, abrir una terminal y arrancar MongoDB:
+Cada paso se ejecuta por separado. Al terminar uno, se puede comprobar su
+resultado antes de continuar.
 
-```bash
-./lab/10_start_mongo.sh
-```
-
-En otra terminal, descargar los datos, instalar las dependencias, importar las
-distancias, entrenar el modelo y compilar el predictor:
+### Paso 10 — Descargar los datos
 
 ```bash
-./lab/01_prepare_once.sh
+./lab/10_download_data.sh
 ```
 
-El entrenamiento se realiza una sola vez. Después hay que conservar, al menos:
+### Paso 20 — Preparar Python
+
+```bash
+./lab/20_setup_python.sh
+```
+
+### Paso 30 — Arrancar MongoDB
+
+Este proceso permanece abierto en su terminal:
+
+```bash
+./lab/30_start_mongo.sh
+```
+
+### Paso 40 — Importar las distancias
+
+Ejecutar en otra terminal mientras MongoDB sigue activo:
+
+```bash
+./lab/40_import_distances.sh
+```
+
+### Paso 50 — Entrenar el modelo
+
+```bash
+./lab/50_train_model.sh
+```
+
+El entrenamiento genera el Random Forest y los transformadores dentro de
+`models/`. Solo es necesario repetirlo si se eliminan los modelos o se quiere
+reentrenar con nuevos datos.
+
+### Paso 60 — Compilar el predictor
+
+```bash
+./lab/60_build_predictor.sh
+```
+
+Este paso genera el JAR Scala dentro de `flight_prediction/target/scala-2.13/`.
+
+Después de la preparación hay que conservar, al menos:
 
 - `models/`
 - `data/origin_dest_distances.jsonl`
@@ -62,31 +98,31 @@ personal. No se debe depender de entrenar el modelo durante la evaluación.
 
 ## 3. Arranque para la evaluación
 
-Abrir cuatro terminales desde la raíz del proyecto y ejecutar, por orden:
+Los pasos 10, 20, 40, 50 y 60 ya no se repiten. Abrir cuatro terminales desde
+la raíz del proyecto y ejecutar, por orden:
 
 Terminal 1 — MongoDB:
 
 ```bash
-./lab/10_start_mongo.sh
+./lab/30_start_mongo.sh
 ```
 
 Terminal 2 — Kafka:
 
 ```bash
-export KAFKA_HOME=/ruta/a/kafka  # solo si no está configurado
-./lab/20_start_kafka.sh
+./lab/70_start_kafka.sh
 ```
 
 Terminal 3 — predictor Spark:
 
 ```bash
-./lab/30_start_predictor.sh
+./lab/80_start_predictor.sh
 ```
 
 Terminal 4 — servidor web Flask:
 
 ```bash
-./lab/40_start_web.sh
+./lab/90_start_web.sh
 ```
 
 Abrir en el navegador:
@@ -107,7 +143,18 @@ El navegador enviará la petición a Flask, Flask la publicará en Kafka, Spark
 calculará la predicción y la guardará en MongoDB. La página hará polling hasta
 mostrar el resultado.
 
-## 4. Si se cambia de ordenador
+## 4. Comprobar el progreso
+
+Después de cualquier paso se puede ejecutar:
+
+```bash
+./lab/00_check_environment.sh
+```
+
+El checker diferencia las herramientas instaladas de los artefactos generados
+y muestra el siguiente script necesario para cada elemento ausente.
+
+## 5. Si se cambia de ordenador
 
 La ruta del proyecto se obtiene automáticamente mediante `PROJECT_HOME`; no es
 necesario editar `MakePrediction.scala`. Los scripts funcionan aunque el
@@ -117,5 +164,5 @@ Si se copia solamente `models/` pero se crea una base de MongoDB nueva, hay que
 volver a importar las distancias, sin reentrenar el modelo:
 
 ```bash
-./lab/02_import_distances.sh
+./lab/40_import_distances.sh
 ```

@@ -150,6 +150,9 @@ mostrar el resultado.
 
 ## 4. Comprobar el progreso
 
+Para seguir una predicción por Kafka, Spark y MongoDB, consultar
+[`COMPROBACION_LAB.md`](COMPROBACION_LAB.md).
+
 Después de cualquier paso se puede ejecutar:
 
 ```bash
